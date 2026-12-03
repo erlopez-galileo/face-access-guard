@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingresar - Face-Access Guard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <p class="eyebrow">Face-Access Guard</p>
+    <h1>Iniciar sesión</h1>
+    <form id="login-form">
+      <label>Usuario
+        <input name="username" autocomplete="username" required>
+      </label>
+      <label>Contraseña
+        <input name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit">Ingresar</button>
+      <pre id="login-error" class="error"></pre>
+    </form>
+  </main>
+  <script src="/static/login.js"></script>
+</body>
+</html>

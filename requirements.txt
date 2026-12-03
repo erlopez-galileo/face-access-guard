@@ -1,0 +1,10 @@
+numpy
+opencv-python
+Pillow
+python-dotenv
+requests
+torch
+facenet-pytorch
+fastapi
+uvicorn[standard]
+slowapi

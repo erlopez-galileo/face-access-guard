@@ -1,0 +1,15 @@
+services:
+  face-access-web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./database:/app/database
+      - ./alerts:/app/alerts
+      - ./authorized_faces:/app/authorized_faces
+    devices:
+      - /dev/video0:/dev/video0
+      - /dev/video2:/dev/video2

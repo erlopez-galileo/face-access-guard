@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face-Access Guard</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261122">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-view="dashboard">Face-Access Guard</button>
+    <nav>
+      <button data-view="dashboard">Monitoreo</button>
+      <button data-view="enroll">Enrolar usuario</button>
+      <button data-view="logs">Registros</button>
+      <button data-view="settings">Configuraciones</button>
+      <button data-view="users" id="users-menu">Usuarios</button>
+    </nav>
+    <div class="account">
+      <span id="account-name"></span>
+      <span id="health" class="health">Comprobando...</span>
+      <div class="account-menu">
+        <button id="account-menu-open" aria-expanded="false">Cuenta</button>
+        <div id="account-menu" class="account-dropdown hidden">
+          <button id="service-toggle" class="service-control">Detener servicio</button>
+          <button id="change-password-open">Cambiar contraseña</button>
+          <button id="logout">Salir</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="dashboard-view" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Vista en tiempo real</p>
+          <h1>Monitoreo</h1>
+        </div>
+        <button id="refresh">Actualizar</button>
+      </div>
+      <div id="camera-grid" class="camera-grid"></div>
+
+      <section>
+        <h2>Eventos recientes</h2>
+        <div id="events" class="event-list"></div>
+      </section>
+    </section>
+
+    <section id="enroll-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Alta de identidad</p>
+          <h1>Enrolar usuario</h1>
+        </div>
+      </div>
+      <div class="enroll-tabs">
+        <button class="tab active" data-enroll-tab="images">Subir imágenes</button>
+        <button class="tab" data-enroll-tab="camera">Grabar con cámara</button>
+      </div>
+
+      <div id="enroll-images" class="panel">
+        <label>Nombre del usuario
+          <input id="enroll-name-images" type="text" placeholder="Nombre completo">
+        </label>
+        <label>Imágenes
+          <input id="enroll-files" type="file" accept="image/jpeg,image/png" multiple>
+        </label>
+        <p class="hint">Se recomienda al menos 24 imágenes con distintos ángulos y expresiones.</p>
+        <button class="primary" id="enroll-images-submit">Crear perfil</button>
+        <pre id="enroll-images-result" class="result"></pre>
+      </div>
+
+      <div id="enroll-camera" class="panel hidden">
+        <label>Nombre del usuario
+          <input id="enroll-name-camera" type="text" placeholder="Nombre completo">
+        </label>
+        <label>Cámara
+          <select id="enroll-camera-select"></select>
+        </label>
+        <button class="primary" id="manual-start">Iniciar captura</button>
+        <div id="manual-preview" class="manual-preview hidden">
+          <img id="manual-preview-image" alt="Vista previa del enrolamiento">
+          <div class="capture-actions">
+            <button id="manual-capture">Capturar muestra</button>
+            <span id="manual-count">0 / 24</span>
+            <button class="primary" id="manual-finish" disabled>Finalizar perfil</button>
+          </div>
+          <pre id="manual-result" class="result"></pre>
+        </div>
+      </div>
+
+      <section class="enrolled-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Base actual</p>
+            <h2>Usuarios enrolados</h2>
+          </div>
+          <button id="enrolled-refresh">Actualizar</button>
+        </div>
+        <div id="enrolled-profiles" class="profile-grid"></div>
+      </section>
+    </section>
+
+    <section id="logs-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Auditoría</p>
+          <h1>Registros</h1>
+        </div>
+      </div>
+      <div id="logs-list" class="log-list"></div>
+    </section>
+
+    <section id="settings-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Parámetros del sistema</p>
+          <h1>Configuraciones</h1>
+        </div>
+      </div>
+      <form id="settings-form" class="settings-grid">
+        <label>Umbral L2
+          <input name="threshold_l2" type="number" step="0.01" min="0">
+        </label>
+        <label>Debounce (segundos)
+          <input name="debounce_seconds" type="number" step="0.1" min="0">
+        </label>
+        <label>Periodo de gracia (segundos)
+          <input name="intruder_clear_seconds" type="number" step="0.1" min="0">
+        </label>
+        <label>Cooldown (segundos)
+          <input name="cooldown_seconds" type="number" step="1" min="0">
+        </label>
+        <label>Procesar cada N frames
+          <input name="process_every_n_frames" type="number" step="1" min="1">
+        </label>
+        <label>Muestras mínimas
+          <input name="min_enrollment_samples" type="number" step="1" min="1">
+        </label>
+        <label>Nitidez mínima
+          <input name="blur_threshold" type="number" step="1" min="0">
+        </label>
+        <label>Cámaras monitorizadas
+          <input name="camera_indexes" type="text" placeholder="0,2">
+        </label>
+        <button class="primary" type="submit">Guardar configuración</button>
+      </form>
+      <pre id="settings-result" class="result"></pre>
+    </section>
+
+    <section id="users-view" class="view hidden">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Acceso al sistema</p>
+          <h1>Usuarios</h1>
+        </div>
+      </div>
+      <form id="users-form" class="settings-grid">
+        <label>Usuario
+          <input name="username" minlength="3" required>
+        </label>
+        <label>Contraseña
+          <input name="password" type="password" minlength="8" required>
+        </label>
+        <label>Rol
+          <select name="role">
+            <option value="operator">Operador</option>
+            <option value="viewer">Consulta</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </label>
+        <button class="primary" type="submit">Crear usuario</button>
+      </form>
+      <pre id="users-result" class="result"></pre>
+      <div id="users-list" class="log-list"></div>
+    </section>
+  </main>
+
+  <dialog id="event-dialog">
+    <button id="event-close" class="dialog-close">Cerrar</button>
+    <div id="event-detail"></div>
+  </dialog>
+
+  <dialog id="password-dialog">
+    <button id="password-close" class="dialog-close">Cerrar</button>
+    <h2>Cambiar contraseña</h2>
+    <form id="password-form" class="panel">
+      <label>Contraseña actual
+        <input name="current_password" type="password" autocomplete="current-password" minlength="1" required>
+      </label>
+      <label>Contraseña nueva
+        <input name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label>Confirmar contraseña nueva
+        <input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button class="primary" type="submit">Guardar nueva contraseña</button>
+      <pre id="password-result" class="result"></pre>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js?v=20261201"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.env
+.venv/
+authorized_faces/
+alerts/
+database/
+*.log
+*.tmp
+__pycache__/
+tests/
+.gitignore
+CAMBIOS.md
+REPORTE_OPERACION.md
+README_WEB.md
+README.md
